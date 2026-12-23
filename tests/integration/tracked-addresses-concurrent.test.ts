@@ -239,9 +239,9 @@ describe('Tracked addresses — concurrent Spheres (#766 item 5)', () => {
 
   /**
    * The uint32 rule at the LIVE end, where a bad index costs more than a dropped row:
-   * `deriveKeyAtPath` parseInt()s the path segment, so index 1.5 hands back index 1's
-   * private key. The wallet would then track, persist and spend at "1.5" — one address
-   * under two registry entries — and only the next reload would notice, by deleting it.
+   * an index such as 1.5 must never derive as index 1. The wallet would otherwise track,
+   * persist and spend at "1.5" — one address under two registry entries — and only the
+   * next reload would notice, by deleting it.
    */
   it('refuses a non-uint32 index at every public entry point, before it derives or persists', async () => {
     const { sphere } = await Sphere.init({

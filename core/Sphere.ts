@@ -90,6 +90,7 @@ import {
   validateMnemonic as validateBip39Mnemonic,
   identityFromMnemonicSync,
   deriveKeyAtPath,
+  isValidDerivationPath,
   deriveAddressInfo,
   getPublicKey,
   sha256,
@@ -908,6 +909,21 @@ export class Sphere {
   }
 
   /**
+   * #812: a mistyped path must be refused before anything is stored or erased. `''` is
+   * refused too: it is not `undefined`, so it would not fall back to the default.
+   */
+  private static assertDerivationPaths(...paths: (string | undefined)[]): void {
+    for (const path of paths) {
+      if (path != null && !isValidDerivationPath(path)) {
+        throw new SphereError(
+          `Invalid derivation path "${path}": expected a path like ${DEFAULT_BASE_PATH}`,
+          'INVALID_CONFIG',
+        );
+      }
+    }
+  }
+
+  /**
    * #801: every input check runs before `import()` touches storage. The network, password
    * and mnemonic checks mirror later steps that used to throw after the erase:
    * configureTokenRegistry (not guarded before for `walletApi: 'none'`), encrypt() with an
@@ -924,6 +940,7 @@ export class Sphere {
     if (options.password === '') {
       throw new SphereError('password must be a non-empty string, or omitted', 'INVALID_CONFIG');
     }
+    Sphere.assertDerivationPaths(options.derivationPath, options.basePath);
     if (options.mnemonic) {
       if (!Sphere.validateMnemonic(options.mnemonic)) {
         throw new SphereError('Invalid mnemonic', 'INVALID_IDENTITY');
@@ -1026,6 +1043,7 @@ export class Sphere {
     if (!options.mnemonic || !Sphere.validateMnemonic(options.mnemonic)) {
       throw new SphereError('Invalid mnemonic', 'INVALID_IDENTITY');
     }
+    Sphere.assertDerivationPaths(options.derivationPath);
 
     // #772: recorded BEFORE the first storage read/write and re-checked at publication —
     // a clear() cannot see this init to destroy it, so it would otherwise wipe the keys
@@ -1220,12 +1238,12 @@ export class Sphere {
   /**
    * Import wallet from mnemonic or master key.
    *
-   * Every input (`network`, `password`, the mnemonic, `masterKey`/`chainCode`) is checked
-   * before `storage` is touched, so an import rejected by a check erases nothing. Over a wallet
-   * already in `storage` — or a storage object a live Sphere is using — it rejects with
-   * `ALREADY_INITIALIZED` and leaves that wallet as it was, unless `overwrite: true` is
-   * passed; see {@link SphereImportOptions.overwrite}. Into a storage with no wallet no
-   * flag is needed.
+   * Every input (`network`, `password`, `derivationPath`/`basePath`, the mnemonic,
+   * `masterKey`/`chainCode`) is checked before `storage` is touched, so an import rejected by a
+   * check erases nothing. Over a wallet already in `storage` — or a storage object a live Sphere is
+   * using — it rejects with `ALREADY_INITIALIZED` and leaves that wallet as it was, unless
+   * `overwrite: true` is passed; see {@link SphereImportOptions.overwrite}. Into a storage with no
+   * wallet no flag is needed.
    */
   static async import(options: SphereImportOptions): Promise<Sphere> {
     // `undefined` leaves whatever the provider factory or consumer set; an explicit
@@ -2916,10 +2934,9 @@ export class Sphere {
    * when _initialized is still false.
    */
   private _deriveAddressInternal(index: number, isChange: boolean = false): AddressInfo {
-    // The path segment is parseInt()ed downstream, so 1.5 silently derives index 1's keys,
-    // and a child number past 0xffffffff pads to more than 8 hex digits and derives
-    // off-standard. Refused at the one point every index reaches derivation through —
-    // deriveAddress, ensureAddressTracked, discovery and switchToAddress alike.
+    // Refused at the one point every index reaches derivation through — deriveAddress,
+    // ensureAddressTracked, discovery and switchToAddress alike. deriveKeyAtPath throws on
+    // such a segment too, but the wif_hmac branch below does not go through it.
     Sphere.assertDerivableIndex(index);
 
     if (!this._masterKey) {

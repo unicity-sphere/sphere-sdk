@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed — a mistyped derivation path is refused instead of deriving another key (#812)
+
+`import()`, `create()` and `deriveKeyAtPath()` did not validate derivation paths. A segment such as
+`garbage` derived from `NaN`, and `1.5` silently derived index 1, so `import()` with a typo succeeded
+with an identity at a path the caller did not ask for, after `overwrite: true` had already erased the
+previous wallet.
+
+- `import()` (`derivationPath`, `basePath`), `create()` and a creating `init()` (`derivationPath`)
+  now reject a malformed or empty path with `INVALID_CONFIG`, before storage is written or cleared.
+- `deriveKeyAtPath()`, and so `deriveAddressAtPath()`, throws `VALIDATION_ERROR` on a segment that
+  is not a child number.
+- A wallet already stored with such a path now fails to load with `VALIDATION_ERROR` instead of
+  deriving from the malformed segment. Its storage is left as it is.
+
 ## [0.19.2] - 2026-10-20
 
 ### Fixed — a send's in-process converge reuses what its attempt settled (#844)

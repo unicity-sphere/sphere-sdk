@@ -242,6 +242,16 @@ describe('BIP32 Key Derivation', () => {
       const key1 = deriveKeyAtPath(masterKey.privateKey, masterKey.chainCode, "m/44'/0'/0'/0/1");
       expect(key0.privateKey).not.toBe(key1.privateKey);
     });
+
+    it.each(['m/garbage', 'm/0/not-a-number', 'm/12abc', 'm/1.5/0', 'm/-1/0', 'm/0/', "m/2147483648'", 'm/4294967296'])(
+      'should throw on the invalid path %j',
+      (path) => {
+        const masterKey = generateMasterKey(BIP39_VECTORS[0].seed);
+        expect(() => deriveKeyAtPath(masterKey.privateKey, masterKey.chainCode, path)).toThrow(
+          'Invalid derivation path'
+        );
+      }
+    );
   });
 });
 

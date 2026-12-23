@@ -137,7 +137,10 @@ Import a wallet from a `mnemonic`, or from a `masterKey` (with optional `chainCo
 `derivationMode`); throws `INVALID_CONFIG` when neither is given. Every input is checked before the
 storage is touched: a missing or unknown `network`, and a `password` of `''`, throw
 `INVALID_CONFIG`; an invalid mnemonic, and — when no mnemonic is given — a `masterKey` or a
-non-empty `chainCode` that is not 64 hex characters, throw `INVALID_IDENTITY`. **When a wallet already exists in that storage**, or a
+non-empty `chainCode` that is not 64 hex characters, throw `INVALID_IDENTITY`. A `derivationPath` or
+`basePath` that is given but is not `m` followed by `/`-separated child numbers, each optionally
+hardened with `'` or `h` (for example `m/44'/0'/0'`), throws `INVALID_CONFIG`; `Sphere.create()` and
+a creating `Sphere.init()` check `derivationPath` the same way, before anything is stored. **When a wallet already exists in that storage**, or a
 live Sphere is registered on that storage object, it rejects with `ALREADY_INITIALIZED` and leaves
 the wallet untouched, unless you pass `overwrite: true`. An import into a storage that holds no
 wallet needs no flag.
@@ -1753,9 +1756,8 @@ It is enforced at both ends. A **write** carrying such a row — `saveTrackedAdd
 address-index API that derives keys (`switchToAddress`, `deriveAddress`, `trackScannedAddresses`,
 `discoverAddresses`) — is **refused** with a typed `SphereError`; a row already **stored** is
 **dropped when the registry is read**, not repaired, so one bad row cannot brick later writes.
-Neither is repaired because `1.5` would `parseInt()` down to index 1's derivation path and hand
-back that address's keys, and anything above `0xffffffff` pads to more than 8 hex digits and
-derives off-standard.
+Neither is repaired because rounding `1.5` down to `1` would hand back another address's keys, and
+nothing above `0xffffffff` is a valid child number.
 
 `createdAt` / `updatedAt` are repaired instead: a missing or non-finite value reads as `0`, and
 `hidden` reads as `true` only for an exact `true`.

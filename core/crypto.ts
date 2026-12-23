@@ -210,6 +210,21 @@ export function deriveChildKey(
   };
 }
 
+/** Child number of one path segment (`44'`, `0h`, `5`), or null when it is not one. */
+function parsePathSegment(segment: string): number | null {
+  const match = /^(\d+)(['h])?$/.exec(segment);
+  if (!match) return null;
+  const index = Number(match[1]);
+  if (match[2]) return index < 0x80000000 ? index + 0x80000000 : null;
+  return index <= 0xffffffff ? index : null;
+}
+
+/** Whether `path` is `m` followed by zero or more `/`-separated child numbers. */
+export function isValidDerivationPath(path: string): boolean {
+  const [root, ...segments] = path.split('/');
+  return root === 'm' && segments.every((segment) => parsePathSegment(segment) !== null);
+}
+
 /**
  * Derive key at a full BIP32/BIP44 path
  * @param masterPrivKey - Master private key
@@ -227,12 +242,9 @@ export function deriveKeyAtPath(
   let currentChainCode = masterChainCode;
 
   for (const part of pathParts) {
-    const isHardened = part.endsWith("'") || part.endsWith('h');
-    const indexStr = part.replace(/['h]$/, '');
-    let index = parseInt(indexStr, 10);
-
-    if (isHardened) {
-      index += 0x80000000; // Add hardened offset
+    const index = parsePathSegment(part);
+    if (index === null) {
+      throw new SphereError(`Invalid derivation path: "${path}"`, 'VALIDATION_ERROR');
     }
 
     const derived = deriveChildKey(currentKey, currentChainCode, index);

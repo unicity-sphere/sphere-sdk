@@ -93,10 +93,9 @@ export interface StorageProvider extends BaseProvider {
    *  - a failed write must not brick later writes, and must still reject to its
    *    own caller.
    *
-   * An `index` must be a UINT32 — a BIP32 child number. `deriveKeyAtPath` parseInt()s
-   * that path segment, so `1.5` derives index 1's keys and the row aliases a real
-   * address. The ceiling matters too: `deriveChildKey` pads the child number to 8 hex
-   * digits, so anything above `0xffffffff` emits extra bytes and derives off-standard.
+   * An `index` must be a UINT32 — a BIP32 child number. `deriveKeyAtPath` throws on any
+   * other path segment, so a row such as `1.5` or one above `0xffffffff` names an address
+   * that cannot be derived.
    * An `entries` row that is not one must REJECT the whole call (`mergeTrackedAddresses`
    * throws `VALIDATION_ERROR`); dropping it silently on a write reports a save that
    * never happened. Already-stored rows are dropped on READ instead, so one bad row

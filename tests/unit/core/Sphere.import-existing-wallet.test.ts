@@ -130,6 +130,47 @@ describe('Sphere.import over an existing wallet (#801)', () => {
     expectWalletUntouched(p);
   });
 
+  it.each([
+    'm/garbage',
+    "m/44'/0'/0'/0/not-a-number",
+    'm/1.5',
+    'm/-1',
+    "m/44'/0'/",
+    "44'/0'/0'",
+    "m/2147483648'",
+    'm/4294967296',
+    '',
+  ])('rejects derivation path %j before erasing (#812)', async (path) => {
+    for (const input of [
+      { mnemonic: OTHER_MNEMONIC, derivationPath: path },
+      { mnemonic: OTHER_MNEMONIC, basePath: path },
+      { masterKey: VALID_HEX, chainCode: VALID_HEX, basePath: path },
+    ]) {
+      const p = providers(true);
+      await expect(
+        Sphere.import({ ...common(p), ...input, overwrite: true }),
+      ).rejects.toMatchObject({ code: 'INVALID_CONFIG' });
+      expectWalletUntouched(p);
+    }
+  });
+
+  it.each(['m/garbage', ''])('create rejects derivation path %j and stores nothing (#812)', async (path) => {
+    const p = providers(false);
+    await expect(
+      Sphere.create({ ...common(p), mnemonic: OTHER_MNEMONIC, derivationPath: path }),
+    ).rejects.toMatchObject({ code: 'INVALID_CONFIG' });
+    expect(p.storage._data.size).toBe(0);
+  });
+
+  it.each(['m', "m/84'/1'/0'", 'm/44h/0h/0h', "m/2147483647'/4294967295"])(
+    'imports with the valid base path %j',
+    async (path) => {
+      const p = providers(false);
+      live = await Sphere.import({ ...common(p), mnemonic: OTHER_MNEMONIC, derivationPath: path, basePath: path });
+      expect(p.storage._data.get(STORAGE_KEYS_GLOBAL.BASE_PATH)).toBe(path);
+    },
+  );
+
   it('importFromJSON with an invalid mnemonic reports failure and keeps the wallet', async () => {
     const p = providers(true);
     // A well-formed backup (the format check passes) whose phrase is not valid BIP39.

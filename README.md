@@ -862,8 +862,8 @@ const wifWallet = await Sphere.import({
 > **`Sphere.import()` replaces a wallet only when you pass `overwrite: true`.** When a wallet already
 > exists on the given storage — or a Sphere is live on that storage object — import rejects with
 > `ALREADY_INITIALIZED` and leaves the wallet as it was. It checks every input first — `network`,
-> `password`, the mnemonic, the master key and the chain code — so an import rejected for any of those
-> erases nothing either. Into a storage with no wallet no flag is needed.
+> `password`, the derivation paths, the mnemonic, the master key and the chain code — so an import
+> rejected for any of those erases nothing either. Into a storage with no wallet no flag is needed.
 >
 > **With `overwrite: true` the wipe destroys live Spheres.** Import then calls `Sphere.clear()` before
 > writing, which calls `destroy()` on every live `Sphere` built on that **backing store**: their
