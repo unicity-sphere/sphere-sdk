@@ -26,7 +26,7 @@ Choose your platform:
 
 | Platform | Guide | Required | Notes |
 |----------|-------|----------|-------|
-| **Browser** | [QUICKSTART-BROWSER.md](docs/QUICKSTART-BROWSER.md) | SDK only | Default storage: IndexedDB. TypeScript: `./impl/browser` ships no type declarations yet (see [the shim](#typescript-declarations-for-implbrowser)) |
+| **Browser** | [QUICKSTART-BROWSER.md](docs/QUICKSTART-BROWSER.md) | SDK only | Default storage: IndexedDB. |
 | **Node.js** | [QUICKSTART-NODEJS.md](docs/QUICKSTART-NODEJS.md) | SDK + `ws`, Node.js >= 22 | Default storage: a wallet file under `./sphere-data` |
 | **CLI** | [unicity-sphere/sphere-cli](https://github.com/unicity-sphere/sphere-cli) | Separate repository | Not published to npm yet |
 | **dApp integration** | [CONNECT.md](docs/CONNECT.md) | SDK only | `ws` (Node.js dApps) |
@@ -47,7 +47,7 @@ this repository. See [docs/QUICKSTART-CLI.md](docs/QUICKSTART-CLI.md).
 
 ```typescript
 import { Sphere, TokenRegistry, getCoinIdBySymbol, randomUUID } from '@unicitylabs/sphere-sdk';
-import { createBrowserProviders } from '@unicitylabs/sphere-sdk/impl/browser'; // untyped entry: add the declaration shim below
+import { createBrowserProviders } from '@unicitylabs/sphere-sdk/impl/browser';
 import { createWalletApiProviders } from '@unicitylabs/sphere-sdk/impl/shared/wallet-api';
 
 // One network literal, used in all three places below.
@@ -221,56 +221,6 @@ try {
   }
 }
 ```
-
-### TypeScript: declarations for `./impl/browser`
-
-`@unicitylabs/sphere-sdk/impl/browser` ships no type declarations in this release; under `strict`
-TypeScript add the declaration shim below (or a one-line `declare module '@unicitylabs/sphere-sdk/impl/browser';`,
-which types everything from that entry as `any`). Import `createWalletApiProviders` from the typed
-`@unicitylabs/sphere-sdk/impl/shared/wallet-api` subpath, as above.
-
-```typescript
-// Consumer-side declarations for '@unicitylabs/sphere-sdk/impl/browser'.
-// That entry ships no .d.ts (tsup builds it with dts: false), so strict
-// TypeScript reports TS7016 on the import without this file. Delete it once
-// the package ships declarations for ./impl/browser.
-declare module '@unicitylabs/sphere-sdk/impl/browser' {
-  import type {
-    NetworkType, StorageProvider, TransportProvider, OracleProvider, PriceProvider,
-    PricePlatform, GroupChatModuleConfig, MarketModuleConfig,
-  } from '@unicitylabs/sphere-sdk';
-
-  export interface BrowserProvidersConfig {
-    /** Required: createBrowserProviders throws INVALID_CONFIG without it. */
-    network: NetworkType;
-    debug?: boolean;
-    storage?: { prefix?: string; dbName?: string; debug?: boolean };
-    transport?: {
-      relays?: string[]; additionalRelays?: string[]; timeout?: number; autoReconnect?: boolean;
-      debug?: boolean; reconnectDelay?: number; maxReconnectAttempts?: number;
-    };
-    oracle?: { url?: string; apiKey?: string; timeout?: number; skipVerification?: boolean; debug?: boolean };
-    price?: { platform?: PricePlatform; apiKey?: string; baseUrl?: string; cacheTtlMs?: number; timeout?: number; debug?: boolean };
-    groupChat?: { enabled?: boolean; relays?: string[] } | boolean;
-    market?: { apiUrl?: string; timeout?: number } | boolean;
-  }
-
-  export interface BrowserProviders {
-    storage: StorageProvider;
-    transport: TransportProvider;
-    oracle: OracleProvider;
-    price?: PriceProvider;
-    groupChat?: GroupChatModuleConfig | boolean;
-    market?: MarketModuleConfig | boolean;
-  }
-
-  export function createBrowserProviders(config: BrowserProvidersConfig): BrowserProviders;
-}
-```
-
-The shim declares only `createBrowserProviders`. The other `./impl/browser` exports used later in this
-README (`createLocalStorageProvider`, `createNostrTransportProvider`, `createUnicityAggregatorProvider`)
-need their own declarations, or the one-line form.
 
 ## Migrating off `sphere.paymentsV2`
 
@@ -788,7 +738,7 @@ import {
   createLocalStorageProvider,
   createNostrTransportProvider,
   createUnicityAggregatorProvider,
-} from '@unicitylabs/sphere-sdk/impl/browser'; // untyped entry: declare these too (see the TypeScript note above)
+} from '@unicitylabs/sphere-sdk/impl/browser';
 
 const NETWORK = 'testnet2';
 

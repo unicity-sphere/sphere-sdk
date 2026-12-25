@@ -120,7 +120,7 @@ export const configs = [
   {
     entry: { 'impl/browser/index': 'impl/browser/index.ts' },
     format: ['esm', 'cjs'],
-    dts: false,
+    dts: true,
     clean: false,
     splitting: false,
     sourcemap: true,
@@ -132,8 +132,7 @@ export const configs = [
     ],
   },
   // Shared wallet-api providers (S4 composition presets) — platform-neutral,
-  // consumed by the Sphere frontend; ships dts (unlike impl/browser, whose
-  // missing types forced a consumer-side shim — sphere-sdk#511).
+  // consumed by the Sphere frontend (sphere-sdk#511).
   {
     entry: { 'impl/shared/wallet-api/index': 'impl/shared/wallet-api/index.ts' },
     format: ['esm', 'cjs'],
