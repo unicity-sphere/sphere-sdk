@@ -139,7 +139,7 @@ configuration. `network` is required (the factories throw `INVALID_CONFIG` witho
 
 ```typescript
 // Browser (requires CORS proxy for free CoinGecko API — see "CORS Proxy" section below)
-import { createBrowserProviders } from '@unicitylabs/sphere-sdk/impl/browser'; // untyped entry: add the declaration shim below
+import { createBrowserProviders } from '@unicitylabs/sphere-sdk/impl/browser';
 
 const baseProviders = createBrowserProviders({
   network: 'testnet2',
@@ -151,51 +151,6 @@ const baseProviders = createBrowserProviders({
     baseUrl: '/api/coingecko',  // CORS proxy path (see "CORS Proxy" section)
   },
 });
-```
-
-`@unicitylabs/sphere-sdk/impl/browser` ships no type declarations in this release; under
-`strict` TypeScript add the declaration shim below (or a one-line
-`declare module '@unicitylabs/sphere-sdk/impl/browser';`, which types everything from that entry
-as `any`). Import `createWalletApiProviders` from the typed
-`@unicitylabs/sphere-sdk/impl/shared/wallet-api` subpath, not from `./impl/browser`.
-
-```typescript
-// Consumer-side declarations for '@unicitylabs/sphere-sdk/impl/browser'.
-// That entry ships no .d.ts (tsup builds it with dts: false), so strict
-// TypeScript reports TS7016 on the import without this file. Delete it once
-// the package ships declarations for ./impl/browser.
-declare module '@unicitylabs/sphere-sdk/impl/browser' {
-  import type {
-    NetworkType, StorageProvider, TransportProvider, OracleProvider, PriceProvider,
-    PricePlatform, GroupChatModuleConfig, MarketModuleConfig,
-  } from '@unicitylabs/sphere-sdk';
-
-  export interface BrowserProvidersConfig {
-    /** Required: createBrowserProviders throws INVALID_CONFIG without it. */
-    network: NetworkType;
-    debug?: boolean;
-    storage?: { prefix?: string; dbName?: string; debug?: boolean };
-    transport?: {
-      relays?: string[]; additionalRelays?: string[]; timeout?: number; autoReconnect?: boolean;
-      debug?: boolean; reconnectDelay?: number; maxReconnectAttempts?: number;
-    };
-    oracle?: { url?: string; apiKey?: string; timeout?: number; skipVerification?: boolean; debug?: boolean };
-    price?: { platform?: PricePlatform; apiKey?: string; baseUrl?: string; cacheTtlMs?: number; timeout?: number; debug?: boolean };
-    groupChat?: { enabled?: boolean; relays?: string[] } | boolean;
-    market?: { apiUrl?: string; timeout?: number } | boolean;
-  }
-
-  export interface BrowserProviders {
-    storage: StorageProvider;
-    transport: TransportProvider;
-    oracle: OracleProvider;
-    price?: PriceProvider;
-    groupChat?: GroupChatModuleConfig | boolean;
-    market?: MarketModuleConfig | boolean;
-  }
-
-  export function createBrowserProviders(config: BrowserProvidersConfig): BrowserProviders;
-}
 ```
 
 ```typescript
@@ -1768,7 +1723,7 @@ logger.setTagDebug('Nostr', true);       // the Nostr transport
 
 ```typescript
 import { Sphere, randomUUID } from '@unicitylabs/sphere-sdk';
-import { createBrowserProviders } from '@unicitylabs/sphere-sdk/impl/browser'; // untyped entry: add the declaration shim
+import { createBrowserProviders } from '@unicitylabs/sphere-sdk/impl/browser';
 import { createWalletApiProviders } from '@unicitylabs/sphere-sdk/impl/shared/wallet-api';
 
 // One network literal, used in all three places below.

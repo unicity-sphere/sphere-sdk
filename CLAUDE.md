@@ -10,7 +10,8 @@ This repo is part of the wallet-api program (process: `../wallet-api/docs/develo
   the `feat/wallet-api-integration` era ended when the integration branches merged (releases ship
   from `main`; wallet-api#119 records this in the process doc). Every PR links a GitHub issue
   (`Closes #N`, docs-only changes exempt); squash-merge after green CI (`.github/workflows/ci.yml`:
-  verify:version + typecheck + typecheck:tests + lint + build + test:run on Node 22 and 24,
+  verify:version + typecheck + typecheck:tests + lint + build + check:entry-types + test:run on
+  Node 22 and 24,
   plus `test:mutation`, sharded across 8 parallel jobs by `MUTATION_SHARD=i/n` and summed up in one
   `test-mutation` check).
 - **The normative spec for the program's SDK work is `../wallet-api/docs/sdk-changes.md`** — Part E
@@ -96,15 +97,9 @@ npm install @unicitylabs/sphere-sdk ws
 
 ### Complete L3 Wallet Integration Example
 
-`@unicitylabs/sphere-sdk/impl/browser` ships no type declarations (`tsup.shared.js` builds that
-entry with `dts: false`, and `package.json` has no `types` condition for it). Under `strict`
-TypeScript a consumer's import of it fails with `TS7016` unless they add a declaration shim, for
-example the one-line `declare module '@unicitylabs/sphere-sdk/impl/browser';` (which types
-everything from that entry as `any`). `./impl/nodejs` and `./impl/shared/wallet-api` are typed.
-
 ```typescript
 import { Sphere, TokenRegistry, getCoinIdBySymbol } from '@unicitylabs/sphere-sdk';
-import { createBrowserProviders } from '@unicitylabs/sphere-sdk/impl/browser'; // untyped entry: see above
+import { createBrowserProviders } from '@unicitylabs/sphere-sdk/impl/browser';
 import { createWalletApiProviders } from '@unicitylabs/sphere-sdk/impl/shared/wallet-api';
 // For Node.js: import { createNodeProviders, createWalletApiProviders } from '@unicitylabs/sphere-sdk/impl/nodejs';
 
@@ -495,10 +490,9 @@ sphere-sdk/
 
 Subpath exports: `.` (root), `./core`, `./token-engine`, `./payments-v2` (the facade module),
 `./impl/wallet-api-v2`, `./impl/shared/wallet-api`, `./impl/browser`, `./impl/nodejs`,
-`./connect`, `./connect/browser`, `./connect/nodejs`. Every entry ships type declarations
-EXCEPT `./impl/browser` (`dts: false` in `tsup.shared.js`; its exports map has no `types`), so a
-strict-TypeScript consumer of it needs a `declare module` shim. The `./wallet-api` subpath (old S1
-client) is GONE.
+`./connect`, `./connect/browser`, `./connect/nodejs`. Every entry ships type declarations;
+`npm run check:entry-types` (CI, after the build) typechecks a strict consumer of each one. The
+`./wallet-api` subpath (old S1 client) is GONE.
 
 ## Architecture
 

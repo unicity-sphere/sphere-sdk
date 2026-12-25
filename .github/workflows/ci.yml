@@ -56,6 +56,10 @@ jobs:
       - name: Build
         run: npm run build
 
+      # Reads the built dist/ through the package's exports map, so it must run after Build.
+      - name: Typecheck a strict consumer of every entry
+        run: npm run check:entry-types
+
       - name: Test
         run: npm run test:run
 

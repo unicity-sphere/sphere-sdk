@@ -29,8 +29,14 @@
       }
     },
     "./impl/browser": {
-      "import": "./dist/impl/browser/index.js",
-      "require": "./dist/impl/browser/index.cjs"
+      "import": {
+        "types": "./dist/impl/browser/index.d.ts",
+        "default": "./dist/impl/browser/index.js"
+      },
+      "require": {
+        "types": "./dist/impl/browser/index.d.cts",
+        "default": "./dist/impl/browser/index.cjs"
+      }
     },
     "./impl/nodejs": {
       "import": {
@@ -147,6 +153,7 @@
     "cli": "echo 'The Sphere CLI lives in https://github.com/unicity-sphere/sphere-cli and is not published to npm yet.' && exit 1",
     "lint:suppress": "eslint . --suppress-all",
     "lint:prune": "eslint . --prune-suppressions",
+    "check:entry-types": "node scripts/check-entry-types.mjs",
     "check:removed": "node scripts/check-removed-refs.mjs"
   },
   "keywords": [

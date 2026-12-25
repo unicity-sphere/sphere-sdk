@@ -170,11 +170,6 @@ take narrower event types (`ErrorEvent` for the DOM `onerror`; a typed `data` fo
 `createWorker` line fails with `TS2322`. The cast changes nothing at runtime: the pool drives the
 object only through those four members.
 
-Separately, `@unicitylabs/sphere-sdk/impl/browser` (where `createBrowserProviders` lives) ships no
-type declarations in this release; under `strict` TypeScript add a declaration shim for it, such as
-the one-line `declare module '@unicitylabs/sphere-sdk/impl/browser';`, which types everything from
-that entry as `any`.
-
 ## Lifecycle
 
 Workers spawn **lazily** — the first verification creates one, up to `poolSize`, and they

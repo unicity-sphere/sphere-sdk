@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed — `./impl/browser` ships type declarations (#804)
+
+`./impl/browser` was built without declarations, so importing it under `strict` TypeScript failed
+with `TS7016` unless the consumer added a `declare module` shim. The entry now ships `.d.ts` and
+`.d.cts`. **If you added the shim from the docs, delete it:** it takes precedence over the shipped
+types. CI now typechecks a strict consumer of every public entry (`npm run check:entry-types`).
+
 ## [0.19.2] - 2026-10-20
 
 ### Fixed — a send's in-process converge reuses what its attempt settled (#844)
